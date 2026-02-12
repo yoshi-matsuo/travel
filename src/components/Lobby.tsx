@@ -31,7 +31,7 @@ export default function Lobby() {
   };
 
   const handleStartGame = () => {
-    dispatch({ type: "START_GAME" });
+    dispatch({ type: "START_GAME", playerNames: state.players.map((p) => p.name) });
   };
 
   // Waiting room (after create or join)

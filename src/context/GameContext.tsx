@@ -49,7 +49,7 @@ const initialState: GameState = {
 // ---------- Actions ----------
 export type GameAction =
   | { type: "SET_STATE"; state: GameState }
-  | { type: "START_GAME" }
+  | { type: "START_GAME"; playerNames: string[] }
   | { type: "SELECT_COUNTRY"; country: CountryId }
   | { type: "SELECT_PURPOSE"; purpose: PurposeType }
   | { type: "SELECT_CITY"; city: City }
@@ -89,12 +89,27 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case "SET_STATE":
       return action.state;
 
-    case "START_GAME":
+    case "START_GAME": {
+      // If players already exist (online lobby), keep them; otherwise create from names
+      const players: Player[] = state.players.length > 0
+        ? state.players
+        : action.playerNames.map((name, i) => ({
+            id: i,
+            playerId: crypto.randomUUID(),
+            name,
+            money: 5000,
+            location: "japan" as const,
+            earnBuff: 1.0,
+            spendBuff: 1.0,
+            tourismReturnCount: 0,
+          }));
       return {
         ...state,
+        players,
         phase: "countryRoulette",
         turnCount: 1,
       };
+    }
 
     case "SELECT_COUNTRY": {
       const players = state.players.map((p, i) =>
